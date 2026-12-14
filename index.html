@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="todo-container">
+    <!-- App Header -->
+    <header class="todo-header">
+      <h1>to-do list</h1>
+    </header>
+
+    <!-- Task Input Section -->
+    <section class="input-section">
+      <input
+        type="text"
+        id="task-input"
+        placeholder="Write a new task..."
+        autocomplete="off"
+      />
+      <button id="add-btn" type="button">Add Task</button>
+    </section>
+
+    <!-- Validation Message (shown when input is empty) -->
+    <p id="error-message" class="error-message hidden" role="alert"></p>
+
+    <!-- Task Summary & Clear All Controls -->
+    <section class="controls-bar">
+      <div id="task-stats" class="task-stats">0 tasks</div>
+      <button id="clear-all-btn" class="clear-btn hidden" type="button">
+        Clear All
+      </button>
+    </section>
+
+    <!-- Empty List Message -->
+    <div id="empty-message" class="empty-message">
+      <div class="empty-icon"></div>
+      <p class="empty-title">Your task list is empty</p>
+      <p class="empty-subtitle">Add a task above to start writing on your list.</p>
+    </div>
+
+    <!-- Dynamic Task List -->
+    <ul id="task-list" class="task-list" ></ul>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

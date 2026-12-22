@@ -11,7 +11,9 @@ const taskRoutes = require('./routes/taskRoutes');
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+    origin: '*'
+}));
 
 app.get('/', (req, res) => {
     res.send('To-Do List API is running!');

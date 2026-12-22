@@ -11,7 +11,7 @@ var errorMessage = document.getElementById("error-message");
 var todoContainer = document.querySelector(".todo-container");
 
 // Backend API URL
-var API_URL = "http://localhost:3000/tasks";
+const API_URL = "https://to-do-list-oxyk.onrender.com/tasks";
 
 // Store tasks fetched from the backend
 var tasks = [];

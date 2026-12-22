@@ -1,4 +1,5 @@
-// Using getElementById() to select elements by their unique id
+
+// 1. Select HTML elements
 var taskInput = document.getElementById("task-input");
 var addBtn = document.getElementById("add-btn");
 var taskList = document.getElementById("task-list");
@@ -7,231 +8,312 @@ var emptyMessage = document.getElementById("empty-message");
 var taskStats = document.getElementById("task-stats");
 var errorMessage = document.getElementById("error-message");
 
-// Using querySelector() to select the main container element
 var todoContainer = document.querySelector(".todo-container");
 
-// =========================================================
-// 2. Application State (Array to Store Tasks)
-// =========================================================
+// Backend API URL
+var API_URL = "http://localhost:3000/tasks";
 
-// Each task will be stored as an object: { id, text, completed }
+// Store tasks fetched from the backend
 var tasks = [];
-var nextTaskId = 1;
 
-// =========================================================
-// 3. Helper Functions
-// =========================================================
 
-// Show or hide the validation error message
+// 2. Helper functions
+
 function showError(message) {
-  if (message) {
-    errorMessage.textContent = message;
-    errorMessage.classList.remove("hidden");
-  } else {
-    errorMessage.textContent = "";
-    errorMessage.classList.add("hidden");
-  }
-}
-
-// Update the task counters, empty message, and Clear All button
-function updateUIState() {
-  // Using getElementsByClassName() to get live collections of task items
-  var allTaskItems = document.getElementsByClassName("task-item");
-  var completedTaskItems = document.getElementsByClassName("completed");
-
-  var totalCount = allTaskItems.length;
-  var completedCount = completedTaskItems.length;
-  var pendingCount = totalCount - completedCount;
-
-  // Conditional statement to toggle the empty message and Clear All button
-  if (totalCount === 0) {
-    emptyMessage.classList.remove("hidden");
-    clearAllBtn.classList.add("hidden");
-    taskStats.innerHTML = "<strong>0</strong> tasks";
-  } else {
-    emptyMessage.classList.add("hidden");
-    clearAllBtn.classList.remove("hidden");
-
-    // Using innerHTML to display formatted task statistics
-    taskStats.innerHTML =
-      "<strong>" +
-      totalCount +
-      "</strong> total &bull; <strong>" +
-      pendingCount +
-      "</strong> pending &bull; <strong>" +
-      completedCount +
-      "</strong> completed";
-  }
-}
-
-// =========================================================
-// 4. Core Task Operations
-// =========================================================
-
-// Create a single task <li> element and attach its event listeners
-function createTaskElement(task) {
-  // Using createElement() to build the task card elements
-  var listItem = document.createElement("li");
-  listItem.classList.add("task-item");
-
-  if (task.completed) {
-    listItem.classList.add("completed");
-  }
-
-  // Left container holds the checkbox and task text
-  var leftGroup = document.createElement("div");
-  leftGroup.classList.add("task-left");
-
-  // Checkbox to mark task as completed
-  var checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.classList.add("task-checkbox");
-  checkbox.checked = task.completed;
-
-  // Span to display the task text safely
-  var textSpan = document.createElement("span");
-  textSpan.classList.add("task-text");
-  textSpan.textContent = task.text;
-
-  // Status badge to visually distinguish Pending vs Done
-  var statusBadge = document.createElement("span");
-  statusBadge.classList.add("status-badge");
-  statusBadge.textContent = task.completed ? "Done" : "Pending";
-
-  // Delete button for removing an individual task
-  var deleteBtn = document.createElement("button");
-  deleteBtn.type = "button";
-  deleteBtn.classList.add("delete-btn");
-  deleteBtn.innerHTML = "Delete";
-
-  // Event listener: toggle completed state when checkbox changes
-  checkbox.addEventListener("change", function () {
-    // Toggle the "completed" class on the task card
-    listItem.classList.toggle("completed");
-
-    // Update the status badge text
-    if (checkbox.checked) {
-      statusBadge.textContent = "Done";
+    if (message) {
+        errorMessage.textContent = message;
+        errorMessage.classList.remove("hidden");
     } else {
-      statusBadge.textContent = "Pending";
+        errorMessage.textContent = "";
+        errorMessage.classList.add("hidden");
     }
-
-    // Update the matching task object in the tasks array using a loop
-    for (var i = 0; i < tasks.length; i++) {
-      if (tasks[i].id === task.id) {
-        tasks[i].completed = checkbox.checked;
-        break;
-      }
-    }
-
-    updateUIState();
-  });
-
-  // Event listener: delete this individual task when Delete is clicked
-  deleteBtn.addEventListener("click", function () {
-    // Remove the task card directly from the DOM using remove()
-    listItem.remove();
-
-    // Remove the task from the tasks array using a loop
-    for (var i = 0; i < tasks.length; i++) {
-      if (tasks[i].id === task.id) {
-        tasks.splice(i, 1);
-        break;
-      }
-    }
-
-    updateUIState();
-  });
-
-  // Using appendChild() to assemble the task card structure
-  leftGroup.appendChild(checkbox);
-  leftGroup.appendChild(textSpan);
-
-  listItem.appendChild(leftGroup);
-  listItem.appendChild(statusBadge);
-  listItem.appendChild(deleteBtn);
-
-  return listItem;
 }
 
-// Add a new task from the input field
-function addTask() {
-  // Using .value to read the user's input and .trim() to remove extra spaces
-  var taskText = taskInput.value.trim();
 
-  // Conditional check: do not add empty tasks
-  if (taskText === "") {
-    showError("Please enter a task before adding.");
-    taskInput.focus();
-    return;
-  }
+// Update task counters and empty state
+function updateUIState() {
+    var allTaskItems = document.getElementsByClassName("task-item");
+    var completedTaskItems = document.getElementsByClassName("completed");
 
-  // Clear any previous error message
-  showError("");
+    var totalCount = allTaskItems.length;
+    var completedCount = completedTaskItems.length;
+    var pendingCount = totalCount - completedCount;
 
-  // Create a new task object and push it into the tasks array
-  var newTask = {
-    id: nextTaskId,
-    text: taskText,
-    completed: false
-  };
-  nextTaskId = nextTaskId + 1;
-  tasks.push(newTask);
+    if (totalCount === 0) {
+        emptyMessage.classList.remove("hidden");
+        clearAllBtn.classList.add("hidden");
+        taskStats.innerHTML = "<strong>0</strong> tasks";
+    } else {
+        emptyMessage.classList.add("hidden");
+        clearAllBtn.classList.remove("hidden");
 
-  // Create the DOM element and append it to the task list
-  var taskElement = createTaskElement(newTask);
-  taskList.appendChild(taskElement);
-
-  // Clear the input field using .value and return focus for quick entry
-  taskInput.value = "";
-  taskInput.focus();
-
-  // Refresh counters and empty-state visibility
-  updateUIState();
+        taskStats.innerHTML =
+            "<strong>" + totalCount +
+            "</strong> total &bull; <strong>" +
+            pendingCount +
+            "</strong> pending &bull; <strong>" +
+            completedCount +
+            "</strong> completed";
+    }
 }
 
-// Clear all tasks from both the array and the DOM
-function clearAllTasks() {
-  // Empty the tasks array
-  tasks = [];
 
-  // Remove all task cards from the DOM using innerHTML
-  taskList.innerHTML = "";
+// 3. GET - Fetch all tasks from MySQL
 
-  // Refresh counters and show the empty message
-  updateUIState();
-  taskInput.focus();
+async function getTasks() {
+    try {
+        var response = await fetch(API_URL);
+        var data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not fetch tasks");
+        }
+
+        // Convert database task format into frontend format
+        tasks = data.tasks.map(function (task) {
+            return {
+                id: task.id,
+                text: task.title,
+                completed: Boolean(task.completed)
+            };
+        });
+
+        // Clear old DOM elements
+        taskList.innerHTML = "";
+
+        // Display every task
+        tasks.forEach(function (task) {
+            var taskElement = createTaskElement(task);
+            taskList.appendChild(taskElement);
+        });
+
+        updateUIState();
+
+    } catch (error) {
+        showError("Unable to load tasks. Check your backend server.");
+        console.error(error);
+    }
 }
 
-// =========================================================
-// 5. Event Listeners
-// =========================================================
 
-// Add task when the "Add Task" button is clicked
+// 4. Create a task HTML element
+
+function createTaskElement(task) {
+    var listItem = document.createElement("li");
+    listItem.classList.add("task-item");
+
+    if (task.completed) {
+        listItem.classList.add("completed");
+    }
+
+    var leftGroup = document.createElement("div");
+    leftGroup.classList.add("task-left");
+
+    var checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.classList.add("task-checkbox");
+    checkbox.checked = task.completed;
+
+    var textSpan = document.createElement("span");
+    textSpan.classList.add("task-text");
+    textSpan.textContent = task.text;
+
+    var statusBadge = document.createElement("span");
+    statusBadge.classList.add("status-badge");
+    statusBadge.textContent = task.completed ? "Done" : "Pending";
+
+    var deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.classList.add("delete-btn");
+    deleteBtn.textContent = "Delete";
+
+
+    // PATCH - Update task completion status
+    checkbox.addEventListener("change", async function () {
+        var newStatus = checkbox.checked;
+
+        try {
+            var response = await fetch(API_URL + "/" + task.id, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    completed: newStatus
+                })
+            });
+
+            var data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not update task");
+            }
+
+            task.completed = newStatus;
+
+            listItem.classList.toggle("completed", newStatus);
+            statusBadge.textContent = newStatus ? "Done" : "Pending";
+
+            updateUIState();
+
+        } catch (error) {
+            checkbox.checked = !newStatus;
+            showError(error.message);
+            console.error(error);
+        }
+    });
+
+
+    // DELETE - Delete individual task
+    deleteBtn.addEventListener("click", async function () {
+        try {
+            var response = await fetch(API_URL + "/" + task.id, {
+                method: "DELETE"
+            });
+
+            var data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not delete task");
+            }
+
+            // Remove task from frontend only after backend succeeds
+            tasks = tasks.filter(function (item) {
+                return item.id !== task.id;
+            });
+
+            listItem.remove();
+            updateUIState();
+
+        } catch (error) {
+            showError(error.message);
+            console.error(error);
+        }
+    });
+
+
+    leftGroup.appendChild(checkbox);
+    leftGroup.appendChild(textSpan);
+
+    listItem.appendChild(leftGroup);
+    listItem.appendChild(statusBadge);
+    listItem.appendChild(deleteBtn);
+
+    return listItem;
+}
+
+
+// 5. POST - Add a new task
+
+async function addTask() {
+    var taskText = taskInput.value.trim();
+
+    if (taskText === "") {
+        showError("Please enter a task before adding.");
+        taskInput.focus();
+        return;
+    }
+
+    showError("");
+
+    try {
+        var response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                title: taskText
+            })
+        });
+
+        var data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not add task");
+        }
+
+        var newTask = {
+            id: data.task.id,
+            text: data.task.title,
+            completed: Boolean(data.task.completed)
+        };
+
+        tasks.push(newTask);
+
+        var taskElement = createTaskElement(newTask);
+        taskList.appendChild(taskElement);
+
+        taskInput.value = "";
+        taskInput.focus();
+
+        updateUIState();
+
+    } catch (error) {
+        showError(error.message);
+        console.error(error);
+    }
+}
+
+
+// 6. DELETE - Clear all tasks
+
+async function clearAllTasks() {
+    showError("");
+
+    try {
+        // Send DELETE requests for all existing tasks
+        var deleteRequests = tasks.map(function (task) {
+            return fetch(API_URL + "/" + task.id, {
+                method: "DELETE"
+            }).then(async function (response) {
+                var data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Could not delete a task");
+                }
+            });
+        });
+
+        await Promise.all(deleteRequests);
+
+        tasks = [];
+        taskList.innerHTML = "";
+
+        updateUIState();
+        taskInput.focus();
+
+    } catch (error) {
+        showError("Some tasks could not be deleted. Refresh the page to sync.");
+        console.error(error);
+
+        // Reload actual database state
+        await getTasks();
+    }
+}
+
+
+// 7. Event listeners
+
 addBtn.addEventListener("click", addTask);
 
-// Also add task when the user presses Enter inside the input field
 taskInput.addEventListener("keydown", function (event) {
-  if (event.key === "Enter") {
-    addTask();
-  }
+    if (event.key === "Enter") {
+        addTask();
+    }
 });
 
-// Hide error message as soon as the user starts typing
 taskInput.addEventListener("input", function () {
-  if (taskInput.value.trim() !== "") {
-    showError("");
-  }
+    if (taskInput.value.trim() !== "") {
+        showError("");
+    }
 });
 
-// Clear all tasks when the "Clear All" button is clicked
 clearAllBtn.addEventListener("click", clearAllTasks);
 
-// =========================================================
-// 6. Initialize Application
-// =========================================================
 
-// Set initial empty state when the page loads
+// 8. Initialize application
+
 if (todoContainer) {
-  updateUIState();
+    getTasks();
 }
